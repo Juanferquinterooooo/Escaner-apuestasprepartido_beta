@@ -1,0 +1,2775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escáner Prepartido COT — API-Sports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #050911;
+      --bg-card: #0c1424;
+      --bg-surface: #111c32;
+      --bg-input: #070d19;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --accent-ink: #04130d;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-border: rgba(52, 211, 153, 0.35);
+      --danger-bg: rgba(127, 29, 29, 0.28);
+      --danger-border: rgba(248, 113, 113, 0.45);
+      --danger-text: #fecaca;
+      --warn-bg: rgba(120, 53, 15, 0.28);
+      --warn-border: rgba(251, 191, 36, 0.42);
+      --warn-text: #fde68a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 9, 17, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .clock-pill {
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent-bright);
+    }
+
+    .clock-date {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #1a2a47;
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .main-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(16, 26, 46, 0.96) 0%, rgba(9, 15, 28, 0.99) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 22px;
+      }
+    }
+
+    .banner {
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .banner.info {
+      background: rgba(14, 116, 144, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+
+    .banner.success {
+      background: rgba(6, 95, 70, 0.28);
+      border-color: var(--accent-border);
+      color: #d1fae5;
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .banner-close {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.28);
+      color: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Pantalla inicial obligatoria cuando no hay API Key guardada */
+    .key-setup-card {
+      border-radius: 24px;
+      padding: 22px;
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.13) 0%, rgba(12, 20, 36, 0.98) 42%, rgba(7, 13, 25, 0.99) 100%);
+      border: 1.5px solid var(--accent-border);
+      box-shadow: 0 24px 48px -22px rgba(16, 185, 129, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .key-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-bright);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .key-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .key-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .key-form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .key-form-row {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .input-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .btn-save-key {
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      color: var(--accent-ink);
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.65);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-save-key:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-save-key:active {
+      transform: scale(0.98);
+    }
+
+    /* Flujo de 4 pasos */
+    .steps-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-bright);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .step-summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-subtle);
+      border: 0;
+      margin: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-4-sm {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-4-sm {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .choice-btn {
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .choice-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: var(--accent-ink);
+      font-weight: 800;
+    }
+
+    .sub-panel {
+      border-radius: 16px;
+      background: rgba(7, 13, 25, 0.88);
+      border: 1px solid var(--border-subtle);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-bright);
+    }
+
+    .helper-line {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .odds-card {
+      border-radius: 16px;
+      background: rgba(7, 13, 25, 0.9);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+    }
+
+    .odds-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      outline: none;
+      padding: 2px 0;
+    }
+
+    .range-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .range-btn {
+      padding: 6px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .range-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-bright);
+    }
+
+    .day-btn {
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-input);
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-bright);
+      color: var(--accent-ink);
+    }
+
+    .day-title {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .day-sub {
+      font-size: 10.5px;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .custom-date-box {
+      border-radius: 15px;
+      background: rgba(7, 13, 25, 0.9);
+      border: 1px solid var(--border-subtle);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .custom-date-box {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    @media (min-width: 640px) {
+      .search-row {
+        flex-direction: row;
+        align-items: stretch;
+      }
+    }
+
+    .btn-search {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 1px solid #6ee7b7;
+      background: linear-gradient(135deg, #34d399 0%, #10b981 55%, #0d9488 100%);
+      color: var(--accent-ink);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 14px 28px -10px rgba(16, 185, 129, 0.65);
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-search:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn-search:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-search:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .btn-cancel {
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(4, 19, 13, 0.25);
+      border-top-color: var(--accent-ink);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .rate-box {
+      border-radius: 15px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rate-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .rate-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #132038;
+      overflow: hidden;
+    }
+
+    .rate-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399 0%, #2dd4bf 100%);
+      transition: width 0.25s ease;
+    }
+
+    .results-top {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    @media (min-width: 640px) {
+      .results-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .results-heading {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .results-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .results-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .count-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-bright);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .empty-box {
+      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(7, 13, 25, 0.65);
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+
+    .sections-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .group-section {
+      border-radius: 18px;
+      border: 1px solid var(--border-strong);
+      background: rgba(7, 13, 25, 0.85);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .group-label {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+    }
+
+    .group-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .matches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-card {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    /* Botón compacto desplegable por partido */
+    .match-toggle-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background-color 0.14s ease;
+    }
+
+    .match-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .match-toggle-main {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .match-teams {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .match-toggle-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .match-markets-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      color: var(--accent-bright);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .match-chevron {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+    }
+
+    .match-chevron.open {
+      transform: rotate(180deg);
+      color: var(--accent-bright);
+    }
+
+    .match-body {
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(6, 11, 21, 0.72);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .market-subblock {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .market-sub-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .picks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pick-row {
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.9);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pick-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pick-sel {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .pick-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pick-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .pick-odd {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--accent-bright);
+    }
+
+    .pick-books {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .api-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-danger-soft {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Encabezado con reloj oficial COT (UTC-5) en vivo -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 13h2l2-5 4 10 3-7 2 2h5" />
+          </svg>
+        </div>
+        <div style="min-width: 0;">
+          <h1 class="brand-title">Escáner Prepartido</h1>
+          <p class="brand-sub">API-Sports v3 · Máx. 10 req/min · Liga → Copa · Hora COT</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="clock-pill">
+          <div id="cot-clock" class="clock-time tabular-nums">--:--:-- COT</div>
+          <div id="cot-date" class="clock-date tabular-nums">---- -- --</div>
+        </div>
+        <button id="btn-toggle-api" type="button" class="btn-ghost">API</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Banner de avisos y mensajes -->
+    <div id="banner-box" class="banner info" style="display: none;" role="alert">
+      <div id="banner-text"></div>
+      <button id="btn-close-banner" type="button" class="banner-close">Cerrar</button>
+    </div>
+
+    <!-- Pantalla inicial cuando no hay API Key guardada en localStorage -->
+    <section id="api-setup-card" class="key-setup-card" style="display: none;">
+      <span class="key-badge">Configuración inicial · Solo 1 vez por navegador</span>
+      <h2 class="key-title">Insertar API key</h2>
+      <p class="key-desc">
+        Pega tu clave personal de <strong>API-Sports</strong> (<code>x-apisports-key</code>). Se guardará una sola vez en este navegador y dispositivo para usar el escáner con normalidad.
+      </p>
+      <div class="key-form-row">
+        <input
+          id="initial-api-key-input"
+          type="password"
+          autocomplete="off"
+          placeholder="Insertar API key de API-Sports..."
+          class="input-field input-mono"
+        />
+        <button id="btn-save-initial-key" type="button" class="btn-save-key">
+          Guardar API key
+        </button>
+      </div>
+    </section>
+
+    <!-- Panel colapsable de gestión de API Key, caché y cuota -->
+    <section id="api-panel" class="card" style="display: none;">
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <div>
+            <h2 style="margin: 0; font-size: 14px; font-weight: 800;">Gestión de API Key y Caché (10 req/min)</h2>
+            <p class="helper-line" style="margin-top: 3px;">
+              Caché: <strong id="cache-status" class="tabular-nums" style="color: #34d399;">0 registros</strong>
+              · Ventana: <strong id="api-window-status" class="tabular-nums" style="color: #7dd3fc;">0/10 req/min</strong>
+            </p>
+          </div>
+          <div class="api-actions">
+            <button id="btn-test-api" type="button" class="btn-ghost">Probar API</button>
+            <button id="btn-clean-started" type="button" class="btn-ghost">Limpiar iniciados</button>
+            <button id="btn-clear-cache" type="button" class="btn-ghost">Borrar caché</button>
+            <button id="btn-delete-api-key" type="button" class="btn-danger-soft">Quitar API key</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="api-key-input" class="field-label">API Key guardada en este navegador (x-apisports-key)</label>
+          <div class="key-form-row">
+            <input
+              id="api-key-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Insertar API key..."
+              class="input-field input-mono"
+            />
+            <button id="btn-update-api-key" type="button" class="btn-save-key">Guardar cambio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flujo principal de 4 pasos -->
+    <section id="scanner-card" class="card">
+      <div class="steps-stack">
+        <!-- PASO 1: TIPO -->
+        <div class="step-block">
+          <div class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-pill">Paso 1</span>
+              <h2 class="step-title">Tipo</h2>
+            </div>
+            <span id="step1-summary" class="step-summary">Clubes</span>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" data-type="clubes" class="choice-btn type-btn active">Clubes</button>
+            <button type="button" data-type="selecciones" class="choice-btn type-btn">Selecciones</button>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- PASO 2: ÁMBITO CONDICIONAL -->
+        <div class="step-block">
+          <div class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-pill">Paso 2</span>
+              <h2 id="step2-title" class="step-title">Ámbito de Clubes</h2>
+            </div>
+            <span id="step2-summary" class="step-summary">Colombia</span>
+          </div>
+
+          <!-- Rama Clubes -->
+          <div id="branch-clubes" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="grid-2">
+              <button type="button" data-club-submode="pais" class="choice-btn club-submode-btn active">Por país</button>
+              <button type="button" data-club-submode="internacional" class="choice-btn club-submode-btn">Internacional de clubes</button>
+            </div>
+
+            <div id="club-country-box" class="sub-panel">
+              <div>
+                <label for="country-select" class="field-label">Selecciona el país</label>
+                <select id="country-select" class="input-field"></select>
+              </div>
+              <div id="quick-country-chips" class="chips-row"></div>
+              <p id="country-summary-line" class="helper-line"></p>
+            </div>
+
+            <div id="club-intl-box" class="sub-panel" style="display: none;">
+              <div class="grid-4-sm">
+                <button type="button" data-club-intl="todos" class="choice-btn club-intl-btn active">Todos</button>
+                <button type="button" data-club-intl="europa" class="choice-btn club-intl-btn">Europa</button>
+                <button type="button" data-club-intl="sudamerica" class="choice-btn club-intl-btn">Sudamérica</button>
+                <button type="button" data-club-intl="mundial" class="choice-btn club-intl-btn">Mundial / Inter.</button>
+              </div>
+              <p id="club-intl-summary-line" class="helper-line"></p>
+            </div>
+          </div>
+
+          <!-- Rama Selecciones -->
+          <div id="branch-selecciones" class="sub-panel" style="display: none;">
+            <div class="grid-3">
+              <button type="button" data-nat-scope="internacional" class="choice-btn nat-scope-btn active">Internacional</button>
+              <button type="button" data-nat-scope="europa" class="choice-btn nat-scope-btn">Europa</button>
+              <button type="button" data-nat-scope="sudamerica" class="choice-btn nat-scope-btn">Sudamérica</button>
+            </div>
+            <p id="nat-summary-line" class="helper-line"></p>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- PASO 3: CUOTAS Y DÍA -->
+        <div class="step-block">
+          <div class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-pill">Paso 3</span>
+              <h2 class="step-title">Cuotas y Día</h2>
+            </div>
+            <span id="step3-summary" class="step-summary tabular-nums">1.45 – 1.60 · Hoy</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="odds-card">
+              <label for="min-odds" class="field-label">Cuota mínima</label>
+              <input id="min-odds" type="number" step="0.01" min="1.01" max="50" value="1.45" class="odds-input tabular-nums" />
+            </div>
+            <div class="odds-card">
+              <label for="max-odds" class="field-label">Cuota máxima</label>
+              <input id="max-odds" type="number" step="0.01" min="1.01" max="50" value="1.60" class="odds-input tabular-nums" />
+            </div>
+          </div>
+
+          <div class="range-chips">
+            <button type="button" data-range="1.45,1.60" class="range-btn active tabular-nums">1.45 - 1.60</button>
+            <button type="button" data-range="1.50,1.60" class="range-btn tabular-nums">1.50 - 1.60</button>
+            <button type="button" data-range="1.50,1.75" class="range-btn tabular-nums">1.50 - 1.75</button>
+            <button type="button" data-range="1.60,1.90" class="range-btn tabular-nums">1.60 - 1.90</button>
+          </div>
+
+          <div class="grid-3">
+            <button type="button" data-offset="0" class="day-btn active">
+              <div class="day-title">Hoy (+0)</div>
+              <div id="day-date-0" class="day-sub tabular-nums">---- -- --</div>
+            </button>
+            <button type="button" data-offset="1" class="day-btn">
+              <div class="day-title">Mañana (+1)</div>
+              <div id="day-date-1" class="day-sub tabular-nums">---- -- --</div>
+            </button>
+            <button type="button" data-offset="2" class="day-btn">
+              <div class="day-title">+2 Días</div>
+              <div id="day-date-2" class="day-sub tabular-nums">---- -- --</div>
+            </button>
+          </div>
+
+          <div class="custom-date-box">
+            <label for="custom-date-input" class="field-label" style="margin: 0;">Fecha personalizada (YYYY-MM-DD)</label>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <input id="custom-date-input" type="date" class="input-field tabular-nums" style="width: auto; padding: 8px 11px;" />
+              <button id="btn-clear-custom-date" type="button" class="btn-ghost">Usar día rápido</button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="divider" />
+
+        <!-- PASO 4: BUSCAR -->
+        <div class="step-block">
+          <div class="step-header">
+            <div class="step-title-wrap">
+              <span class="step-pill">Paso 4</span>
+              <h2 class="step-title">Ejecutar consulta en vivo</h2>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <button id="btn-search" type="button" class="btn-search">
+              <span id="search-spinner" class="spinner" style="display: none;"></span>
+              <span id="btn-search-label">BUSCAR PARTIDOS</span>
+            </button>
+            <button id="btn-cancel" type="button" class="btn-cancel" style="display: none;">Cancelar</button>
+          </div>
+
+          <div id="rate-box" class="rate-box" style="display: none;">
+            <div class="rate-meta">
+              <span id="rate-msg" style="font-weight: 700; color: #34d399;">Preparando consulta...</span>
+              <span style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                <strong id="rate-pct" class="tabular-nums">0%</strong>
+                <span id="rate-quota" class="tabular-nums" style="color: #94a3b8;">0/10 req/min</span>
+              </span>
+            </div>
+            <div class="rate-track">
+              <div id="rate-bar" class="rate-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTADOS DIVIDIDOS EN LIGA / COPA Y BOTONES DESPLEGABLES POR PARTIDO -->
+    <section id="results-card" class="card" style="display: none;">
+      <div class="results-top">
+        <div>
+          <h2 class="results-heading">Resultados</h2>
+          <p id="results-subtitle" class="results-sub">Liga → Copa · Partidos desplegables por mercado · Hora COT</p>
+        </div>
+
+        <div class="results-actions">
+          <span id="results-count-badge" class="count-badge tabular-nums">0 resultados</span>
+          <button id="btn-copy-summary" type="button" class="btn-ghost">Copiar resumen</button>
+          <button id="btn-export-json" type="button" class="btn-ghost">Exportar JSON</button>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-box" style="display: none;"></div>
+      <div id="results-container" class="sections-stack" style="display: none;"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. CONSTANTES Y CONFIGURACIÓN DE API-SPORTS v3 (SIN KEY QUEMADA)
+      // =========================================================================
+      const API_BASE = 'https://v3.football.api-sports.io';
+      const COT_OFFSET_MS = -5 * 60 * 60 * 1000;
+      const MAX_REQ_PER_MIN = 10;
+      const WINDOW_MS = 60 * 1000;
+      const CACHE_TTL_MS = 10 * 60 * 1000;
+
+      const STORAGE_KEYS = {
+        API_KEY: 'escaner_cot_api_key_v1',
+        CACHE: 'escaner_cot_cache_v1',
+        REQ_TIMESTAMPS: 'escaner_cot_req_ts_v1'
+      };
+
+      // Catálogo de países (Colombia primero y el resto ordenado alfabéticamente)
+      const COUNTRIES = [
+        {
+          id: 'colombia',
+          label: 'Colombia',
+          apiNames: ['Colombia'],
+          leagues: [
+            { id: 239, name: 'Primera A', kind: 'LIGA', order: 1 },
+            { id: 240, name: 'Primera B', kind: 'LIGA', order: 2 },
+            { id: 241, name: 'Copa Colombia', kind: 'COPA', order: 3 }
+          ]
+        },
+        {
+          id: 'argentina',
+          label: 'Argentina',
+          apiNames: ['Argentina'],
+          leagues: [
+            { id: 128, name: 'Liga Profesional', kind: 'LIGA', order: 10 },
+            { id: 129, name: 'Primera Nacional', kind: 'LIGA', order: 11 },
+            { id: 130, name: 'Copa Argentina', kind: 'COPA', order: 12 }
+          ]
+        },
+        {
+          id: 'belgium',
+          label: 'Bélgica',
+          apiNames: ['Belgium'],
+          leagues: [
+            { id: 144, name: 'Jupiler Pro League', kind: 'LIGA', order: 13 },
+            { id: 147, name: 'Belgian Cup', kind: 'COPA', order: 14 }
+          ]
+        },
+        {
+          id: 'brazil',
+          label: 'Brasil',
+          apiNames: ['Brazil'],
+          leagues: [
+            { id: 71, name: 'Serie A', kind: 'LIGA', order: 15 },
+            { id: 72, name: 'Serie B', kind: 'LIGA', order: 16 },
+            { id: 73, name: 'Copa do Brasil', kind: 'COPA', order: 17 }
+          ]
+        },
+        {
+          id: 'chile',
+          label: 'Chile',
+          apiNames: ['Chile'],
+          leagues: [
+            { id: 265, name: 'Primera División', kind: 'LIGA', order: 18 },
+            { id: 266, name: 'Copa Chile', kind: 'COPA', order: 19 }
+          ]
+        },
+        {
+          id: 'england',
+          label: 'Inglaterra',
+          apiNames: ['England'],
+          leagues: [
+            { id: 39, name: 'Premier League', kind: 'LIGA', order: 20 },
+            { id: 40, name: 'Championship', kind: 'LIGA', order: 21 },
+            { id: 45, name: 'FA Cup', kind: 'COPA', order: 22 },
+            { id: 48, name: 'EFL Cup', kind: 'COPA', order: 23 }
+          ]
+        },
+        {
+          id: 'france',
+          label: 'Francia',
+          apiNames: ['France'],
+          leagues: [
+            { id: 61, name: 'Ligue 1', kind: 'LIGA', order: 24 },
+            { id: 62, name: 'Ligue 2', kind: 'LIGA', order: 25 },
+            { id: 66, name: 'Coupe de France', kind: 'COPA', order: 26 }
+          ]
+        },
+        {
+          id: 'germany',
+          label: 'Alemania',
+          apiNames: ['Germany'],
+          leagues: [
+            { id: 78, name: 'Bundesliga', kind: 'LIGA', order: 27 },
+            { id: 79, name: '2. Bundesliga', kind: 'LIGA', order: 28 },
+            { id: 81, name: 'DFB Pokal', kind: 'COPA', order: 29 }
+          ]
+        },
+        {
+          id: 'italy',
+          label: 'Italia',
+          apiNames: ['Italy'],
+          leagues: [
+            { id: 135, name: 'Serie A', kind: 'LIGA', order: 30 },
+            { id: 136, name: 'Serie B', kind: 'LIGA', order: 31 },
+            { id: 137, name: 'Coppa Italia', kind: 'COPA', order: 32 }
+          ]
+        },
+        {
+          id: 'mexico',
+          label: 'México',
+          apiNames: ['Mexico'],
+          leagues: [
+            { id: 262, name: 'Liga MX', kind: 'LIGA', order: 33 },
+            { id: 263, name: 'Liga de Expansión MX', kind: 'LIGA', order: 34 }
+          ]
+        },
+        {
+          id: 'netherlands',
+          label: 'Países Bajos',
+          apiNames: ['Netherlands'],
+          leagues: [
+            { id: 88, name: 'Eredivisie', kind: 'LIGA', order: 35 },
+            { id: 90, name: 'KNVB Beker', kind: 'COPA', order: 36 }
+          ]
+        },
+        {
+          id: 'portugal',
+          label: 'Portugal',
+          apiNames: ['Portugal'],
+          leagues: [
+            { id: 94, name: 'Primeira Liga', kind: 'LIGA', order: 37 },
+            { id: 96, name: 'Taça de Portugal', kind: 'COPA', order: 38 }
+          ]
+        },
+        {
+          id: 'south_korea',
+          label: 'Corea del Sur',
+          apiNames: ['South Korea', 'South-Korea', 'Korea Republic'],
+          leagues: [
+            { id: 292, name: 'K League 1', kind: 'LIGA', order: 39 },
+            { id: 294, name: 'Korean FA Cup', kind: 'COPA', order: 40 }
+          ]
+        },
+        {
+          id: 'spain',
+          label: 'España',
+          apiNames: ['Spain'],
+          leagues: [
+            { id: 140, name: 'La Liga', kind: 'LIGA', order: 41 },
+            { id: 141, name: 'Segunda División', kind: 'LIGA', order: 42 },
+            { id: 143, name: 'Copa del Rey', kind: 'COPA', order: 43 }
+          ]
+        },
+        {
+          id: 'switzerland',
+          label: 'Suiza',
+          apiNames: ['Switzerland'],
+          leagues: [
+            { id: 207, name: 'Super League', kind: 'LIGA', order: 44 },
+            { id: 209, name: 'Schweizer Pokal', kind: 'COPA', order: 45 }
+          ]
+        },
+        {
+          id: 'usa',
+          label: 'Estados Unidos',
+          apiNames: ['USA'],
+          leagues: [
+            { id: 253, name: 'Major League Soccer', kind: 'LIGA', order: 46 },
+            { id: 257, name: 'US Open Cup', kind: 'COPA', order: 47 }
+          ]
+        }
+      ];
+
+      // Torneos internacionales de clubes (todos tratados como COPA en orden Liga -> Copa)
+      const CLUB_INTL_LEAGUES = [
+        { id: 2, name: 'UEFA Champions League', region: 'europa', kind: 'COPA', order: 60 },
+        { id: 3, name: 'UEFA Europa League', region: 'europa', kind: 'COPA', order: 61 },
+        { id: 848, name: 'UEFA Conference League', region: 'europa', kind: 'COPA', order: 62 },
+        { id: 13, name: 'CONMEBOL Libertadores', region: 'sudamerica', kind: 'COPA', order: 63 },
+        { id: 11, name: 'CONMEBOL Sudamericana', region: 'sudamerica', kind: 'COPA', order: 64 },
+        { id: 15, name: 'FIFA Club World Cup', region: 'mundial', kind: 'COPA', order: 65 }
+      ];
+
+      // Torneos de selecciones mayores masculinas
+      const NATIONAL_LEAGUES = [
+        { id: 1, name: 'FIFA World Cup', scope: 'internacional', kind: 'COPA', order: 70 },
+        { id: 29, name: 'World Cup Qualifiers - Africa', scope: 'internacional', kind: 'COPA', order: 71 },
+        { id: 30, name: 'World Cup Qualifiers - Asia', scope: 'internacional', kind: 'COPA', order: 72 },
+        { id: 31, name: 'World Cup Qualifiers - CONCACAF', scope: 'internacional', kind: 'COPA', order: 73 },
+        { id: 32, name: 'World Cup Qualifiers - Europe', scope: 'europa', kind: 'COPA', order: 74 },
+        { id: 33, name: 'World Cup Qualifiers - Oceania', scope: 'internacional', kind: 'COPA', order: 75 },
+        { id: 34, name: 'World Cup Qualifiers - South America', scope: 'sudamerica', kind: 'COPA', order: 76 },
+        { id: 4, name: 'Euro Championship', scope: 'europa', kind: 'COPA', order: 77 },
+        { id: 5, name: 'UEFA Nations League', scope: 'europa', kind: 'COPA', order: 78 },
+        { id: 9, name: 'Copa América', scope: 'sudamerica', kind: 'COPA', order: 79 },
+        { id: 10, name: 'Friendlies International', scope: 'internacional', kind: 'COPA', order: 80 }
+      ];
+
+      // =========================================================================
+      // 2. ESTADO DE LA APLICACIÓN
+      // =========================================================================
+      const state = {
+        apiKey: '',
+        type: 'clubes',          // 'clubes' | 'selecciones'
+        clubSubmode: 'pais',     // 'pais' | 'internacional'
+        countryId: 'colombia',
+        clubIntlScope: 'todos',  // 'todos' | 'europa' | 'sudamerica' | 'mundial'
+        natScope: 'internacional', // 'internacional' | 'europa' | 'sudamerica'
+        minOdds: 1.45,
+        maxOdds: 1.60,
+        dayOffset: 0,            // 0 | 1 | 2
+        customDate: '',          // 'YYYY-MM-DD' si se selecciona
+        isSearching: false,
+        cancelRequested: false,
+        highestProgressPct: 0,
+        lastResults: [],
+        lastMeta: null,
+        expandedMatches: new Set()
+      };
+
+      // =========================================================================
+      // 3. UTILIDADES DE FECHA/HORA COT (UTC-5) Y FORMATO
+      // =========================================================================
+      function nowCotDate() {
+        return new Date(Date.now() + COT_OFFSET_MS);
+      }
+
+      function formatCotDateStr(offsetDays = 0) {
+        const d = new Date(Date.now() + COT_OFFSET_MS + offsetDays * 86400000);
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatCotClockStr() {
+        const d = nowCotDate();
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        const ss = String(d.getUTCSeconds()).padStart(2, '0');
+        return `${hh}:${mm}:${ss} COT`;
+      }
+
+      function formatFixtureCot(isoDateStr) {
+        if (!isoDateStr) return { dateStr: '', timeStr: '--:-- COT', ts: 0 };
+        const parsed = new Date(isoDateStr);
+        if (Number.isNaN(parsed.getTime())) {
+          return { dateStr: '', timeStr: '--:-- COT', ts: 0 };
+        }
+        const cot = new Date(parsed.getTime() + COT_OFFSET_MS);
+        const y = cot.getUTCFullYear();
+        const m = String(cot.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(cot.getUTCDate()).padStart(2, '0');
+        const hh = String(cot.getUTCHours()).padStart(2, '0');
+        const mm = String(cot.getUTCMinutes()).padStart(2, '0');
+        return {
+          dateStr: `${y}-${m}-${day}`,
+          timeStr: `${hh}:${mm} COT`,
+          ts: parsed.getTime()
+        };
+      }
+
+      function getActiveTargetDate() {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(state.customDate)) {
+          return state.customDate;
+        }
+        return formatCotDateStr(state.dayOffset);
+      }
+
+      function round2(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return null;
+        return Math.round(num * 100) / 100;
+      }
+
+      function formatOdd2(val) {
+        const r = round2(val);
+        return r === null ? '--' : r.toFixed(2);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // =========================================================================
+      // 4. BANNERS, API KEY EN LOCALSTORAGE Y CUOTA (10 REQ/MIN)
+      // =========================================================================
+      function showBanner(message, type = 'info') {
+        const box = document.getElementById('banner-box');
+        const text = document.getElementById('banner-text');
+        if (!box || !text) return;
+        box.className = `banner ${type}`;
+        text.textContent = message;
+        box.style.display = 'flex';
+      }
+
+      function hideBanner() {
+        const box = document.getElementById('banner-box');
+        if (box) box.style.display = 'none';
+      }
+
+      function loadSavedApiKey() {
+        try {
+          const saved = (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+          state.apiKey = saved;
+          return saved;
+        } catch (_) {
+          state.apiKey = '';
+          return '';
+        }
+      }
+
+      function saveApiKeyToStorage(rawKey) {
+        const clean = String(rawKey || '').trim();
+        if (!clean) {
+          showBanner('Por favor pega una API key válida de API-Sports antes de guardar.', 'warn');
+          return false;
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.API_KEY, clean);
+        } catch (_) {
+          // Continuar en memoria si el almacenamiento está restringido
+        }
+        state.apiKey = clean;
+        syncApiKeyUi();
+        showBanner('API key guardada en este navegador. Ya puedes buscar partidos.', 'success');
+        return true;
+      }
+
+      function deleteApiKeyFromStorage() {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        } catch (_) {}
+        state.apiKey = '';
+        syncApiKeyUi();
+        showBanner('API key eliminada de este navegador. Insértala nuevamente cuando quieras.', 'info');
+      }
+
+      function syncApiKeyUi() {
+        const setupCard = document.getElementById('api-setup-card');
+        const initialInput = document.getElementById('initial-api-key-input');
+        const panelInput = document.getElementById('api-key-input');
+
+        if (panelInput) {
+          panelInput.value = state.apiKey;
+        }
+        if (initialInput && !state.apiKey) {
+          initialInput.value = '';
+        }
+
+        if (setupCard) {
+          setupCard.style.display = state.apiKey ? 'none' : 'flex';
+        }
+      }
+
+      function readReqTimestamps() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.REQ_TIMESTAMPS) || '[]');
+          const now = Date.now();
+          return Array.isArray(raw) ? raw.filter((t) => typeof t === 'number' && now - t < WINDOW_MS) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeReqTimestamps(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.REQ_TIMESTAMPS, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function updateQuotaBadge() {
+        const list = readReqTimestamps();
+        const el = document.getElementById('api-window-status');
+        const qEl = document.getElementById('rate-quota');
+        const txt = `${list.length}/${MAX_REQ_PER_MIN} req/min`;
+        if (el) el.textContent = txt;
+        if (qEl) qEl.textContent = txt;
+      }
+
+      function readCacheStore() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE) || '{}');
+          return raw && typeof raw === 'object' ? raw : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeCacheStore(store) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify(store));
+        } catch (_) {}
+      }
+
+      function updateCacheBadge() {
+        const store = readCacheStore();
+        const now = Date.now();
+        let validCount = 0;
+        for (const key of Object.keys(store)) {
+          if (store[key] && now - store[key].ts <= CACHE_TTL_MS) {
+            validCount += 1;
+          }
+        }
+        const el = document.getElementById('cache-status');
+        if (el) el.textContent = `${validCount} registros`;
+      }
+
+      function clearCacheStore() {
+        writeCacheStore({});
+        updateCacheBadge();
+        showBanner('Caché local borrada.', 'info');
+      }
+
+      function sleepInterruptible(ms) {
+        return new Promise((resolve) => {
+          if (ms <= 0 || state.cancelRequested) {
+            resolve();
+            return;
+          }
+          const step = 120;
+          let elapsed = 0;
+          const timer = setInterval(() => {
+            elapsed += step;
+            if (state.cancelRequested || elapsed >= ms) {
+              clearInterval(timer);
+              resolve();
+            }
+          }, step);
+        });
+      }
+
+      async function waitForRateSlot(onWaitTick) {
+        while (!state.cancelRequested) {
+          const now = Date.now();
+          const active = readReqTimestamps().filter((t) => now - t < WINDOW_MS);
+          writeReqTimestamps(active);
+          updateQuotaBadge();
+
+          if (active.length < MAX_REQ_PER_MIN) {
+            active.push(Date.now());
+            writeReqTimestamps(active);
+            updateQuotaBadge();
+            return true;
+          }
+
+          const oldest = active[0];
+          const waitMs = Math.max(250, WINDOW_MS - (now - oldest) + 120);
+          if (typeof onWaitTick === 'function') {
+            onWaitTick(Math.ceil(waitMs / 1000));
+          }
+          await sleepInterruptible(Math.min(waitMs, 1000));
+        }
+        return false;
+      }
+
+      function setProgress(pct, msg) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        if (clamped >= state.highestProgressPct) {
+          state.highestProgressPct = clamped;
+        }
+        const shownPct = state.isSearching ? state.highestProgressPct : (clamped > 0 ? Math.max(state.highestProgressPct, clamped) : state.highestProgressPct);
+
+        const box = document.getElementById('rate-box');
+        const bar = document.getElementById('rate-bar');
+        const pctEl = document.getElementById('rate-pct');
+        const msgEl = document.getElementById('rate-msg');
+
+        if (box) box.style.display = 'flex';
+        if (bar) bar.style.width = `${shownPct}%`;
+        if (pctEl) pctEl.textContent = `${shownPct}%`;
+        if (msgEl && msg) msgEl.textContent = msg;
+        updateQuotaBadge();
+      }
+
+      async function apiGet(path, params = {}, forceRefresh = false) {
+        if (!state.apiKey) {
+          throw new Error('Falta la API key. Insértala primero en pantalla.');
+        }
+
+        const qs = new URLSearchParams();
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && String(v) !== '') {
+            qs.set(k, String(v));
+          }
+        });
+        const queryString = qs.toString();
+        const fullUrl = `${API_BASE}${path}${queryString ? `?${queryString}` : ''}`;
+        const cacheKey = fullUrl;
+
+        if (!forceRefresh) {
+          const store = readCacheStore();
+          const entry = store[cacheKey];
+          if (entry && Date.now() - entry.ts <= CACHE_TTL_MS) {
+            updateCacheBadge();
+            return entry.data;
+          }
+        }
+
+        const allowed = await waitForRateSlot((secsLeft) => {
+          setProgress(state.highestProgressPct, `Límite 10 req/min alcanzado · Esperando ${secsLeft}s...`);
+        });
+
+        if (!allowed || state.cancelRequested) {
+          throw new Error('CANCELLED');
+        }
+
+        const resp = await fetch(fullUrl, {
+          method: 'GET',
+          headers: {
+            'x-apisports-key': state.apiKey
+          }
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Error HTTP ${resp.status} al consultar API-Sports.`);
+        }
+
+        const json = await resp.json();
+
+        if (json && json.errors && typeof json.errors === 'object') {
+          const errKeys = Object.keys(json.errors);
+          if (errKeys.length > 0) {
+            const firstErr = json.errors[errKeys[0]];
+            throw new Error(`API-Sports: ${String(firstErr)}`);
+          }
+        }
+
+        const store = readCacheStore();
+        store[cacheKey] = { ts: Date.now(), data: json };
+        writeCacheStore(store);
+        updateCacheBadge();
+
+        return json;
+      }
+
+      // =========================================================================
+      // 5. FILTROS DE FÚTBOL MASCULINO MAYOR, PREPARTIDO (NS) Y MERCADOS
+      // =========================================================================
+      function isYouthOrWomenName(text) {
+        const s = String(text || '').toLowerCase();
+        return /\b(u15|u16|u17|u18|u19|u20|u21|u23|sub-?15|sub-?17|sub-?18|sub-?19|sub-?20|sub-?21|sub-?23|women|ladies|femenino|femenina|reserve|reserves|ii\b|b\b)\b/.test(s);
+      }
+
+      function isSeniorMenFixture(fixtureItem) {
+        const leagueName = fixtureItem?.league?.name || '';
+        const homeName = fixtureItem?.teams?.home?.name || '';
+        const awayName = fixtureItem?.teams?.away?.name || '';
+        if (isYouthOrWomenName(leagueName) || isYouthOrWomenName(homeName) || isYouthOrWomenName(awayName)) {
+          return false;
+        }
+        return true;
+      }
+
+      function isNotStartedFixture(fixtureItem) {
+        const statusShort = String(fixtureItem?.fixture?.status?.short || '').toUpperCase();
+        return statusShort === 'NS';
+      }
+
+      function normalizeLine(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return null;
+        return Math.round(num * 100) / 100;
+      }
+
+      // Clasifica mercados relevantes excluyendo variantes por equipo de "Gol en ambas mitades"
+      function classifyBet(betName, rawValue, oddVal) {
+        const oddRounded = round2(oddVal);
+        if (oddRounded === null) return null;
+        if (oddRounded < state.minOdds || oddRounded > state.maxOdds) return null;
+
+        const m = String(betName || '').toLowerCase().trim();
+        const v = String(rawValue || '').trim();
+        const vLower = v.toLowerCase();
+
+        // Excluir explícitamente mercados de "score in both halves" por equipo
+        if (
+          m.includes('team to score in both halves') ||
+          m.includes('home team') && m.includes('both halves') ||
+          m.includes('away team') && m.includes('both halves')
+        ) {
+          return null;
+        }
+
+        // 1. Partido completo: Gol en ambas mitades (solo partido completo)
+        if (m === 'to score in both halves' || m === 'both halves score') {
+          let label = v;
+          if (vLower === 'yes') label = 'Sí';
+          else if (vLower === 'no') label = 'No';
+          return {
+            market: 'Gol en ambas mitades',
+            marketOrder: 1,
+            selection: label,
+            scope: 'Partido',
+            lineKey: `bts_both_halves:${vLower}`,
+            odd: oddRounded
+          };
+        }
+
+        // 2. Ambos equipos anotan
+        if (m === 'both teams score') {
+          let label = v;
+          if (vLower === 'yes') label = 'Sí';
+          else if (vLower === 'no') label = 'No';
+          return {
+            market: 'Ambos equipos anotan',
+            marketOrder: 2,
+            selection: label,
+            scope: 'Partido',
+            lineKey: `btts:${vLower}`,
+            odd: oddRounded
+          };
+        }
+
+        // 3. Resultado final (1X2)
+        if (m === 'match winner' || m === '1x2') {
+          let label = v;
+          if (vLower === 'home') label = 'Local (1)';
+          else if (vLower === 'draw') label = 'Empate (X)';
+          else if (vLower === 'away') label = 'Visitante (2)';
+          return {
+            market: 'Resultado final',
+            marketOrder: 3,
+            selection: label,
+            scope: 'Partido',
+            lineKey: `1x2:${vLower}`,
+            odd: oddRounded
+          };
+        }
+
+        // 4. Doble oportunidad
+        if (m === 'double chance') {
+          let label = v;
+          if (vLower.includes('home') && vLower.includes('draw')) label = 'Local o Empate (1X)';
+          else if (vLower.includes('draw') && vLower.includes('away')) label = 'Empate o Visitante (X2)';
+          else if (vLower.includes('home') && vLower.includes('away')) label = 'Local o Visitante (12)';
+          return {
+            market: 'Doble oportunidad',
+            marketOrder: 4,
+            selection: label,
+            scope: 'Partido',
+            lineKey: `dc:${label.toLowerCase()}`,
+            odd: oddRounded
+          };
+        }
+
+        // 5. Total de goles partido (Over / Under)
+        if (m === 'goals over/under') {
+          const match = vLower.match(/^(over|under)\s+([+-]?\d+(?:\.\d+)?)$/);
+          if (!match) return null;
+          const dir = match[1] === 'over' ? 'Over' : 'Under';
+          const line = normalizeLine(match[2]);
+          if (line === null) return null;
+          return {
+            market: 'Total de goles',
+            marketOrder: 5,
+            selection: `${dir} ${line}`,
+            scope: 'Partido',
+            lineKey: `ou_goals:${dir.toLowerCase()}:${line}`,
+            odd: oddRounded
+          };
+        }
+
+        // 6. Hándicap asiático
+        if (m === 'asian handicap') {
+          const match = v.match(/^(Home|Away)\s+([+-]?\d+(?:\.\d+)?)$/i);
+          if (!match) return null;
+          const side = match[1].toLowerCase() === 'home' ? 'Local' : 'Visitante';
+          const line = normalizeLine(match[2]);
+          if (line === null) return null;
+          const signLine = line > 0 ? `+${line}` : `${line}`;
+          return {
+            market: 'Hándicap asiático',
+            marketOrder: 6,
+            selection: `${side} ${signLine}`,
+            scope: 'Partido',
+            lineKey: `ah:${side.toLowerCase()}:${line}`,
+            odd: oddRounded
+          };
+        }
+
+        // 7. Total córners partido
+        if (m === 'corners over/under') {
+          const match = vLower.match(/^(over|under)\s+([+-]?\d+(?:\.\d+)?)$/);
+          if (!match) return null;
+          const dir = match[1] === 'over' ? 'Over' : 'Under';
+          const line = normalizeLine(match[2]);
+          if (line === null) return null;
+          return {
+            market: 'Total córners',
+            marketOrder: 7,
+            selection: `${dir} ${line}`,
+            scope: 'Partido',
+            lineKey: `corners:${dir.toLowerCase()}:${line}`,
+            odd: oddRounded
+          };
+        }
+
+        return null;
+      }
+
+      // =========================================================================
+      // 6. RESOLUCIÓN DE COMPETICIONES SEGÚN PASO 1 Y PASO 2
+      // =========================================================================
+      function getTargetLeagues() {
+        if (state.type === 'selecciones') {
+          if (state.natScope === 'internacional') {
+            return [...NATIONAL_LEAGUES];
+          }
+          return NATIONAL_LEAGUES.filter((item) => item.scope === state.natScope);
+        }
+
+        if (state.clubSubmode === 'internacional') {
+          if (state.clubIntlScope === 'todos') {
+            return [...CLUB_INTL_LEAGUES];
+          }
+          return CLUB_INTL_LEAGUES.filter((item) => item.region === state.clubIntlScope);
+        }
+
+        const country = COUNTRIES.find((c) => c.id === state.countryId) || COUNTRIES[0];
+        return [...country.leagues];
+      }
+
+      function getCurrentSeasonYear(targetDateStr) {
+        const [yearStr] = String(targetDateStr || '').split('-');
+        const yr = Number(yearStr);
+        return Number.isFinite(yr) && yr >= 2020 ? yr : nowCotDate().getUTCFullYear();
+      }
+
+      // =========================================================================
+      // 7. EJECUCIÓN DE BÚSQUEDA Y AGRUPACIÓN LIGA → COPA → PARTIDOS → MERCADOS
+      // =========================================================================
+      async function runSearch() {
+        if (state.isSearching) return;
+
+        if (!state.apiKey) {
+          syncApiKeyUi();
+          const inp = document.getElementById('initial-api-key-input');
+          if (inp) inp.focus();
+          showBanner('Primero debes insertar tu API key en la pantalla inicial.', 'warn');
+          return;
+        }
+
+        const minVal = round2(document.getElementById('min-odds').value);
+        const maxVal = round2(document.getElementById('max-odds').value);
+
+        if (minVal === null || maxVal === null || minVal < 1.01 || maxVal < minVal) {
+          showBanner('Revisa el rango de cuotas: la cuota mínima debe ser mayor o igual a 1.01 y no superar a la máxima.', 'warn');
+          return;
+        }
+
+        state.minOdds = minVal;
+        state.maxOdds = maxVal;
+        document.getElementById('min-odds').value = minVal.toFixed(2);
+        document.getElementById('max-odds').value = maxVal.toFixed(2);
+        updateStepSummaries();
+
+        const targetDate = getActiveTargetDate();
+        const season = getCurrentSeasonYear(targetDate);
+        const targetLeagues = getTargetLeagues();
+
+        if (!targetLeagues.length) {
+          showBanner('No hay competiciones configuradas para el ámbito seleccionado.', 'warn');
+          return;
+        }
+
+        state.isSearching = true;
+        state.cancelRequested = false;
+        state.highestProgressPct = 0;
+        hideBanner();
+        setSearchUiState(true);
+
+        const resultsCard = document.getElementById('results-card');
+        if (resultsCard) resultsCard.style.display = 'block';
+        renderEmptyOrResults([], { targetDate, leaguesCount: targetLeagues.length });
+
+        try {
+          const collectedMatches = [];
+          const totalLeagues = targetLeagues.length;
+
+          for (let i = 0; i < totalLeagues; i++) {
+            if (state.cancelRequested) {
+              throw new Error('CANCELLED');
+            }
+
+            const leagueCfg = targetLeagues[i];
+            const basePct = ((i + 0.25) / totalLeagues) * 55;
+            setProgress(basePct, `Consultando partidos de ${leagueCfg.name} (${i + 1}/${totalLeagues})...`);
+
+            const fxData = await apiGet('/fixtures', {
+              league: leagueCfg.id,
+              season,
+              date: targetDate
+            });
+
+            const fixtures = Array.isArray(fxData?.response) ? fxData.response : [];
+            const validFixtures = fixtures.filter(
+              (fx) => isSeniorMenFixture(fx) && isNotStartedFixture(fx)
+            );
+
+            for (let j = 0; j < validFixtures.length; j++) {
+              if (state.cancelRequested) {
+                throw new Error('CANCELLED');
+              }
+
+              const fx = validFixtures[j];
+              const fixtureId = fx?.fixture?.id;
+              if (!fixtureId) continue;
+
+              const detailPct = 55 + (((i + (j + 1) / Math.max(1, validFixtures.length)) / totalLeagues) * 42);
+              setProgress(
+                detailPct,
+                `Revisando cuotas prepartido (${i + 1}/${totalLeagues} torneos · partido ${j + 1}/${validFixtures.length})...`
+              );
+
+              const oddsData = await apiGet('/odds', {
+                fixture: fixtureId
+              });
+
+              const bookmakers = Array.isArray(oddsData?.response?.[0]?.bookmakers)
+                ? oddsData.response[0].bookmakers
+                : [];
+
+              const unifiedMap = new Map();
+
+              for (const bm of bookmakers) {
+                const bookmakerName = bm?.name || 'Casa';
+                const bets = Array.isArray(bm?.bets) ? bm.bets : [];
+
+                for (const bet of bets) {
+                  const values = Array.isArray(bet?.values) ? bet.values : [];
+                  for (const valItem of values) {
+                    const classified = classifyBet(bet?.name, valItem?.value, valItem?.odd);
+                    if (!classified) continue;
+
+                    const key = `${classified.market}__${classified.lineKey}`;
+                    if (!unifiedMap.has(key)) {
+                      unifiedMap.set(key, {
+                        market: classified.market,
+                        marketOrder: classified.marketOrder,
+                        selection: classified.selection,
+                        scope: classified.scope,
+                        bestOdd: classified.odd,
+                        bookmakers: new Set([bookmakerName])
+                      });
+                    } else {
+                      const existing = unifiedMap.get(key);
+                      if (classified.odd > existing.bestOdd) {
+                        existing.bestOdd = classified.odd;
+                      }
+                      existing.bookmakers.add(bookmakerName);
+                    }
+                  }
+                }
+              }
+
+              const marketsList = Array.from(unifiedMap.values()).map((mItem) => ({
+                market: mItem.market,
+                marketOrder: mItem.marketOrder,
+                selection: mItem.selection,
+                scope: mItem.scope,
+                odd: round2(mItem.bestOdd),
+                bookmakersCount: mItem.bookmakers.size
+              }));
+
+              if (marketsList.length > 0) {
+                const cotInfo = formatFixtureCot(fx?.fixture?.date);
+                const homeName = fx?.teams?.home?.name || 'Local';
+                const awayName = fx?.teams?.away?.name || 'Visitante';
+                const countryName = fx?.league?.country || '';
+
+                collectedMatches.push({
+                  fixtureId: String(fixtureId),
+                  kind: leagueCfg.kind, // 'LIGA' | 'COPA'
+                  leagueOrder: leagueCfg.order,
+                  leagueName: fx?.league?.name || leagueCfg.name,
+                  countryName,
+                  dateCot: cotInfo.dateStr || targetDate,
+                  timeCot: cotInfo.timeStr,
+                  kickoffTs: cotInfo.ts,
+                  home: homeName,
+                  away: awayName,
+                  matchLabel: `${homeName} vs ${awayName}`,
+                  markets: marketsList.sort((a, b) => {
+                    if (a.marketOrder !== b.marketOrder) return a.marketOrder - b.marketOrder;
+                    if (b.odd !== a.odd) return b.odd - a.odd;
+                    return a.selection.localeCompare(b.selection, 'es');
+                  })
+                });
+              }
+            }
+          }
+
+          // Orden estricto: LIGA primero, luego COPA; dentro de cada uno por prioridad de torneo y hora COT
+          collectedMatches.sort((a, b) => {
+            if (a.kind !== b.kind) return a.kind === 'LIGA' ? -1 : 1;
+            if (a.leagueOrder !== b.leagueOrder) return a.leagueOrder - b.leagueOrder;
+            if (a.kickoffTs !== b.kickoffTs) return a.kickoffTs - b.kickoffTs;
+            return a.matchLabel.localeCompare(b.matchLabel, 'es');
+          });
+
+          state.lastResults = collectedMatches;
+          state.lastMeta = {
+            targetDate,
+            season,
+            minOdds: state.minOdds,
+            maxOdds: state.maxOdds,
+            generatedAtCot: `${formatCotDateStr(0)} ${formatCotClockStr()}`
+          };
+          state.expandedMatches.clear();
+
+          setProgress(100, `Completado (${collectedMatches.length} partidos con cuotas en rango).`);
+          renderEmptyOrResults(collectedMatches, state.lastMeta);
+
+          if (collectedMatches.length === 0) {
+            showBanner('No se encontraron resultados para el filtro y fecha seleccionados.', 'info');
+          } else {
+            const totalPicks = collectedMatches.reduce((acc, m) => acc + m.markets.length, 0);
+            showBanner(`Listo: ${collectedMatches.length} partidos y ${totalPicks} mercados encontrados en hora COT.`, 'success');
+          }
+        } catch (err) {
+          if (err && err.message === 'CANCELLED') {
+            setProgress(state.highestProgressPct, 'Búsqueda cancelada.');
+            showBanner('La búsqueda fue cancelada.', 'warn');
+          } else {
+            const msg = err && err.message ? err.message : 'Error inesperado al consultar API-Sports.';
+            setProgress(state.highestProgressPct, 'Error en la consulta.');
+            showBanner(msg, 'error');
+          }
+        } finally {
+          state.isSearching = false;
+          setSearchUiState(false);
+        }
+      }
+
+      function setSearchUiState(searching) {
+        const btn = document.getElementById('btn-search');
+        const spinner = document.getElementById('search-spinner');
+        const label = document.getElementById('btn-search-label');
+        const cancelBtn = document.getElementById('btn-cancel');
+
+        if (btn) btn.disabled = searching;
+        if (spinner) spinner.style.display = searching ? 'inline-block' : 'none';
+        if (label) label.textContent = searching ? 'BUSCANDO...' : 'BUSCAR PARTIDOS';
+        if (cancelBtn) cancelBtn.style.display = searching ? 'inline-block' : 'none';
+      }
+
+      // =========================================================================
+      // 8. RENDERIZADO: LIGA → COPA → BOTONES DESPLEGABLES POR PARTIDO → MERCADOS
+      // =========================================================================
+      function renderEmptyOrResults(matches, meta) {
+        const emptyEl = document.getElementById('empty-state');
+        const containerEl = document.getElementById('results-container');
+        const badgeEl = document.getElementById('results-count-badge');
+        const subtitleEl = document.getElementById('results-subtitle');
+
+        const totalMarkets = matches.reduce((sum, m) => sum + m.markets.length, 0);
+
+        if (badgeEl) {
+          badgeEl.textContent = matches.length === 0
+            ? '0 resultados'
+            : `${matches.length} ${matches.length === 1 ? 'partido' : 'partidos'} · ${totalMarkets} ${totalMarkets === 1 ? 'mercado' : 'mercados'}`;
+        }
+
+        if (subtitleEl && meta && meta.targetDate) {
+          subtitleEl.textContent = `Fecha ${meta.targetDate} · Liga → Copa · Toca cada partido para ver mercados · Hora COT`;
+        }
+
+        if (!matches.length) {
+          if (emptyEl) {
+            emptyEl.textContent = 'No se encontraron resultados';
+            emptyEl.style.display = 'block';
+          }
+          if (containerEl) {
+            containerEl.innerHTML = '';
+            containerEl.style.display = 'none';
+          }
+          return;
+        }
+
+        // Si hay resultados, el mensaje vacío nunca debe mostrarse
+        if (emptyEl) {
+          emptyEl.textContent = '';
+          emptyEl.style.display = 'none';
+        }
+
+        if (!containerEl) return;
+        containerEl.style.display = 'flex';
+
+        const groups = [
+          { kind: 'LIGA', title: 'LIGA — Competencias de liga', items: matches.filter((m) => m.kind === 'LIGA') },
+          { kind: 'COPA', title: 'COPA — Copas y torneos', items: matches.filter((m) => m.kind === 'COPA') }
+        ].filter((g) => g.items.length > 0);
+
+        containerEl.innerHTML = groups.map((grp) => {
+          const grpMarkets = grp.items.reduce((acc, m) => acc + m.markets.length, 0);
+
+          const matchesHtml = grp.items.map((match) => {
+            const isOpen = state.expandedMatches.has(match.fixtureId);
+
+            // Subdividir los mercados dentro del partido desplegado
+            const marketMap = new Map();
+            for (const mk of match.markets) {
+              if (!marketMap.has(mk.market)) {
+                marketMap.set(mk.market, []);
+              }
+              marketMap.get(mk.market).push(mk);
+            }
+
+            const marketSubblocksHtml = Array.from(marketMap.entries()).map(([marketTitle, picks]) => {
+              const picksHtml = picks.map((p) => {
+                const booksLabel = p.bookmakersCount === 1 ? '1 casa' : `${p.bookmakersCount} casas`;
+                return `
+                  <div class="pick-row">
+                    <div class="pick-left">
+                      <div class="pick-sel">${escapeHtml(p.selection)}</div>
+                      <div class="pick-sub">${escapeHtml(p.scope)}</div>
+                    </div>
+                    <div class="pick-right">
+                      <div class="pick-odd tabular-nums">${escapeHtml(formatOdd2(p.odd))}</div>
+                      <div class="pick-books tabular-nums">${escapeHtml(booksLabel)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+              return `
+                <div class="market-subblock">
+                  <div class="market-sub-title">${escapeHtml(marketTitle)} (${picks.length})</div>
+                  <div class="picks-list">${picksHtml}</div>
+                </div>
+              `;
+            }).join('');
+
+            const metaLine = [
+              match.leagueName,
+              match.countryName ? `(${match.countryName})` : '',
+              '·',
+              match.dateCot,
+              match.timeCot
+            ].filter(Boolean).join(' ');
+
+            return `
+              <div class="match-card">
+                <button
+                  type="button"
+                  class="match-toggle-btn"
+                  data-fixture-id="${escapeHtml(match.fixtureId)}"
+                  aria-expanded="${isOpen ? 'true' : 'false'}"
+                >
+                  <span class="match-toggle-main">
+                    <span class="match-teams">${escapeHtml(match.matchLabel)}</span>
+                    <span class="match-meta tabular-nums">${escapeHtml(metaLine)}</span>
+                  </span>
+                  <span class="match-toggle-right">
+                    <span class="match-markets-pill tabular-nums">${match.markets.length} merc.</span>
+                    <span class="match-chevron ${isOpen ? 'open' : ''}">▼</span>
+                  </span>
+                </button>
+                <div class="match-body" style="display: ${isOpen ? 'flex' : 'none'};">
+                  ${marketSubblocksHtml}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <section class="group-section">
+              <div class="group-header">
+                <span class="group-label">${escapeHtml(grp.title)}</span>
+                <span class="group-meta tabular-nums">${grp.items.length} ${grp.items.length === 1 ? 'partido' : 'partidos'} · ${grpMarkets} mercados</span>
+              </div>
+              <div class="matches-list">${matchesHtml}</div>
+            </section>
+          `;
+        }).join('');
+      }
+
+      // =========================================================================
+      // 9. COPIAR RESUMEN Y EXPORTAR JSON
+      // =========================================================================
+      function buildSummaryText() {
+        if (!state.lastResults.length) {
+          return 'No se encontraron resultados.';
+        }
+        const lines = [
+          `ESCÁNER PREPARTIDO COT (${state.lastMeta?.targetDate || getActiveTargetDate()})`,
+          `Rango de cuotas: ${formatOdd2(state.minOdds)} - ${formatOdd2(state.maxOdds)}`,
+          ''
+        ];
+
+        for (const kind of ['LIGA', 'COPA']) {
+          const subset = state.lastResults.filter((m) => m.kind === kind);
+          if (!subset.length) continue;
+          lines.push(`=== ${kind} ===`);
+          for (const m of subset) {
+            lines.push(`[${m.timeCot}] ${m.leagueName} — ${m.matchLabel}`);
+            for (const mk of m.markets) {
+              lines.push(`  • ${mk.market}: ${mk.selection} @ ${formatOdd2(mk.odd)} (${mk.bookmakersCount} casas)`);
+            }
+          }
+          lines.push('');
+        }
+        return lines.join('\n').trim();
+      }
+
+      function copySummaryToClipboard() {
+        const text = buildSummaryText();
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_) {
+          copied = false;
+        }
+
+        if (copied) {
+          showBanner('Resumen copiado al portapapeles.', 'success');
+        } else {
+          showBanner('No fue posible copiar automáticamente en este navegador.', 'warn');
+        }
+      }
+
+      function exportResultsJson() {
+        const payload = {
+          meta: state.lastMeta || {
+            targetDate: getActiveTargetDate(),
+            minOdds: state.minOdds,
+            maxOdds: state.maxOdds
+          },
+          totalMatches: state.lastResults.length,
+          results: state.lastResults
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        try {
+          const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `escaner-cot-${payload.meta.targetDate || 'resultados'}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showBanner('Archivo JSON descargado.', 'success');
+        } catch (_) {
+          showBanner('No se pudo descargar el archivo JSON.', 'warn');
+        }
+      }
+
+      // =========================================================================
+      // 10. UI DE SELECTORES, RELOJ COT Y EVENTOS
+      // =========================================================================
+      function populateCountries() {
+        const select = document.getElementById('country-select');
+        const chipsWrap = document.getElementById('quick-country-chips');
+        if (!select) return;
+
+        select.innerHTML = COUNTRIES.map(
+          (c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`
+        ).join('');
+        select.value = state.countryId;
+
+        if (chipsWrap) {
+          const quickIds = ['colombia', 'england', 'spain', 'italy', 'germany', 'argentina', 'brazil', 'south_korea', 'switzerland'];
+          chipsWrap.innerHTML = quickIds.map((id) => {
+            const c = COUNTRIES.find((item) => item.id === id);
+            if (!c) return '';
+            const activeClass = c.id === state.countryId ? 'active' : '';
+            return `<button type="button" data-quick-country="${escapeHtml(c.id)}" class="chip-btn ${activeClass}">${escapeHtml(c.label)}</button>`;
+          }).join('');
+        }
+      }
+
+      function updateStepSummaries() {
+        const step1El = document.getElementById('step1-summary');
+        const step2TitleEl = document.getElementById('step2-title');
+        const step2SummaryEl = document.getElementById('step2-summary');
+        const step3SummaryEl = document.getElementById('step3-summary');
+
+        const branchClubes = document.getElementById('branch-clubes');
+        const branchSelecciones = document.getElementById('branch-selecciones');
+        const clubCountryBox = document.getElementById('club-country-box');
+        const clubIntlBox = document.getElementById('club-intl-box');
+
+        if (state.type === 'clubes') {
+          if (step1El) step1El.textContent = 'Clubes';
+          if (step2TitleEl) step2TitleEl.textContent = 'Ámbito de Clubes';
+          if (branchClubes) branchClubes.style.display = 'flex';
+          if (branchSelecciones) branchSelecciones.style.display = 'none';
+
+          if (state.clubSubmode === 'pais') {
+            if (clubCountryBox) clubCountryBox.style.display = 'flex';
+            if (clubIntlBox) clubIntlBox.style.display = 'none';
+
+            const country = COUNTRIES.find((c) => c.id === state.countryId) || COUNTRIES[0];
+            if (step2SummaryEl) step2SummaryEl.textContent = country.label;
+            const summaryLine = document.getElementById('country-summary-line');
+            if (summaryLine) {
+              summaryLine.textContent = `Competiciones: ${country.leagues.map((l) => `${l.name} (${l.kind})`).join(' · ')}`;
+            }
+          } else {
+            if (clubCountryBox) clubCountryBox.style.display = 'none';
+            if (clubIntlBox) clubIntlBox.style.display = 'flex';
+
+            const labelMap = {
+              todos: 'Internacional de clubes (Todos)',
+              europa: 'Clubes · Europa',
+              sudamerica: 'Clubes · Sudamérica',
+              mundial: 'Clubes · Mundial / Inter.'
+            };
+            if (step2SummaryEl) step2SummaryEl.textContent = labelMap[state.clubIntlScope] || 'Internacional de clubes';
+            const intlLine = document.getElementById('club-intl-summary-line');
+            const leagues = getTargetLeagues();
+            if (intlLine) {
+              intlLine.textContent = `Torneos incluidos: ${leagues.map((l) => l.name).join(' · ')}`;
+            }
+          }
+        } else {
+          if (step1El) step1El.textContent = 'Selecciones';
+          if (step2TitleEl) step2TitleEl.textContent = 'Ámbito de Selecciones';
+          if (branchClubes) branchClubes.style.display = 'none';
+          if (branchSelecciones) branchSelecciones.style.display = 'flex';
+
+          const natLabelMap = {
+            internacional: 'Selecciones · Internacional',
+            europa: 'Selecciones · Europa',
+            sudamerica: 'Selecciones · Sudamérica'
+          };
+          if (step2SummaryEl) step2SummaryEl.textContent = natLabelMap[state.natScope] || 'Selecciones';
+          const natLine = document.getElementById('nat-summary-line');
+          const leagues = getTargetLeagues();
+          if (natLine) {
+            natLine.textContent = `Torneos incluidos: ${leagues.map((l) => l.name).join(' · ')}`;
+          }
+        }
+
+        const activeDate = getActiveTargetDate();
+        let dayLabel = 'Hoy';
+        if (state.customDate) {
+          dayLabel = state.customDate;
+        } else if (state.dayOffset === 1) {
+          dayLabel = 'Mañana';
+        } else if (state.dayOffset === 2) {
+          dayLabel = '+2 Días';
+        }
+
+        if (step3SummaryEl) {
+          step3SummaryEl.textContent = `${formatOdd2(state.minOdds)} – ${formatOdd2(state.maxOdds)} · ${dayLabel} (${activeDate})`;
+        }
+      }
+
+      function syncClockAndDays() {
+        const clockEl = document.getElementById('cot-clock');
+        const dateEl = document.getElementById('cot-date');
+        const d0 = formatCotDateStr(0);
+        const d1 = formatCotDateStr(1);
+        const d2 = formatCotDateStr(2);
+
+        if (clockEl) clockEl.textContent = formatCotClockStr();
+        if (dateEl) dateEl.textContent = d0;
+
+        const el0 = document.getElementById('day-date-0');
+        const el1 = document.getElementById('day-date-1');
+        const el2 = document.getElementById('day-date-2');
+        if (el0) el0.textContent = d0;
+        if (el1) el1.textContent = d1;
+        if (el2) el2.textContent = d2;
+
+        updateStepSummaries();
+      }
+
+      function bindEvents() {
+        // Cerrar banner
+        document.getElementById('btn-close-banner')?.addEventListener('click', hideBanner);
+
+        // Guardar API key inicial
+        document.getElementById('btn-save-initial-key')?.addEventListener('click', () => {
+          const val = document.getElementById('initial-api-key-input')?.value || '';
+          saveApiKeyToStorage(val);
+        });
+
+        document.getElementById('initial-api-key-input')?.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            saveApiKeyToStorage(ev.currentTarget.value);
+          }
+        });
+
+        // Toggle panel API
+        document.getElementById('btn-toggle-api')?.addEventListener('click', () => {
+          const panel = document.getElementById('api-panel');
+          if (!panel) return;
+          const isHidden = panel.style.display === 'none';
+          panel.style.display = isHidden ? 'block' : 'none';
+          if (isHidden) {
+            updateCacheBadge();
+            updateQuotaBadge();
+          }
+        });
+
+        // Guardar cambio de API key en el panel
+        document.getElementById('btn-update-api-key')?.addEventListener('click', () => {
+          const val = document.getElementById('api-key-input')?.value || '';
+          saveApiKeyToStorage(val);
+        });
+
+        // Borrar API key guardada
+        document.getElementById('btn-delete-api-key')?.addEventListener('click', deleteApiKeyFromStorage);
+
+        // Probar conexión a API-Sports con 1 petición ligera (/status)
+        document.getElementById('btn-test-api')?.addEventListener('click', async () => {
+          const currentInput = (document.getElementById('api-key-input')?.value || '').trim();
+          if (currentInput && currentInput !== state.apiKey) {
+            saveApiKeyToStorage(currentInput);
+          }
+          if (!state.apiKey) {
+            showBanner('Ingresa primero una API key válida.', 'warn');
+            return;
+          }
+          try {
+            showBanner('Probando conexión con API-Sports...', 'info');
+            await apiGet('/status', {}, true);
+            showBanner('Conexión exitosa con API-Sports v3. Tu API key está activa.', 'success');
+          } catch (err) {
+            showBanner(err && err.message ? err.message : 'Error al probar la API key.', 'error');
+          }
+        });
+
+        document.getElementById('btn-clean-started')?.addEventListener('click', () => {
+          const before = state.lastResults.length;
+          state.lastResults = state.lastResults.filter((m) => m.kickoffTs > Date.now());
+          renderEmptyOrResults(state.lastResults, state.lastMeta);
+          showBanner(`Depuración completada (${before} → ${state.lastResults.length} partidos).`, 'info');
+        });
+
+        document.getElementById('btn-clear-cache')?.addEventListener('click', clearCacheStore);
+
+        // Paso 1: Tipo
+        document.querySelectorAll('.type-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.type = btn.dataset.type || 'clubes';
+            document.querySelectorAll('.type-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.type === state.type);
+            });
+            updateStepSummaries();
+          });
+        });
+
+        // Paso 2A: Submodo clubes
+        document.querySelectorAll('.club-submode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.clubSubmode = btn.dataset.clubSubmode || 'pais';
+            document.querySelectorAll('.club-submode-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.clubSubmode === state.clubSubmode);
+            });
+            updateStepSummaries();
+          });
+        });
+
+        // País select y chips rápidos
+        document.getElementById('country-select')?.addEventListener('change', (ev) => {
+          state.countryId = ev.target.value;
+          document.querySelectorAll('[data-quick-country]').forEach((chip) => {
+            chip.classList.toggle('active', chip.dataset.quickCountry === state.countryId);
+          });
+          updateStepSummaries();
+        });
+
+        document.getElementById('quick-country-chips')?.addEventListener('click', (ev) => {
+          const chip = ev.target.closest('[data-quick-country]');
+          if (!chip) return;
+          state.countryId = chip.dataset.quickCountry;
+          const sel = document.getElementById('country-select');
+          if (sel) sel.value = state.countryId;
+          document.querySelectorAll('[data-quick-country]').forEach((c) => {
+            c.classList.toggle('active', c.dataset.quickCountry === state.countryId);
+          });
+          updateStepSummaries();
+        });
+
+        // Ámbito internacional de clubes
+        document.querySelectorAll('.club-intl-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.clubIntlScope = btn.dataset.clubIntl || 'todos';
+            document.querySelectorAll('.club-intl-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.clubIntl === state.clubIntlScope);
+            });
+            updateStepSummaries();
+          });
+        });
+
+        // Ámbito selecciones
+        document.querySelectorAll('.nat-scope-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.natScope = btn.dataset.natScope || 'internacional';
+            document.querySelectorAll('.nat-scope-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.natScope === state.natScope);
+            });
+            updateStepSummaries();
+          });
+        });
+
+        // Paso 3: Cuotas y rangos rápidos
+        document.getElementById('min-odds')?.addEventListener('change', (ev) => {
+          const val = round2(ev.target.value);
+          if (val !== null) {
+            state.minOdds = val;
+            ev.target.value = val.toFixed(2);
+            document.querySelectorAll('.range-btn').forEach((r) => r.classList.remove('active'));
+            updateStepSummaries();
+          }
+        });
+
+        document.getElementById('max-odds')?.addEventListener('change', (ev) => {
+          const val = round2(ev.target.value);
+          if (val !== null) {
+            state.maxOdds = val;
+            ev.target.value = val.toFixed(2);
+            document.querySelectorAll('.range-btn').forEach((r) => r.classList.remove('active'));
+            updateStepSummaries();
+          }
+        });
+
+        document.querySelectorAll('.range-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const parts = (btn.dataset.range || '').split(',');
+            const minV = round2(parts[0]);
+            const maxV = round2(parts[1]);
+            if (minV !== null && maxV !== null) {
+              state.minOdds = minV;
+              state.maxOdds = maxV;
+              document.getElementById('min-odds').value = minV.toFixed(2);
+              document.getElementById('max-odds').value = maxV.toFixed(2);
+              document.querySelectorAll('.range-btn').forEach((b) => b.classList.toggle('active', b === btn));
+              updateStepSummaries();
+            }
+          });
+        });
+
+        // Días rápidos y fecha personalizada
+        document.querySelectorAll('.day-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.customDate = '';
+            const customInp = document.getElementById('custom-date-input');
+            if (customInp) customInp.value = '';
+            state.dayOffset = Number(btn.dataset.offset || 0);
+            document.querySelectorAll('.day-btn').forEach((b) => {
+              b.classList.toggle('active', b === btn);
+            });
+            updateStepSummaries();
+          });
+        });
+
+        document.getElementById('custom-date-input')?.addEventListener('change', (ev) => {
+          const val = (ev.target.value || '').trim();
+          if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+            state.customDate = val;
+            document.querySelectorAll('.day-btn').forEach((b) => b.classList.remove('active'));
+            updateStepSummaries();
+          }
+        });
+
+        document.getElementById('btn-clear-custom-date')?.addEventListener('click', () => {
+          state.customDate = '';
+          const customInp = document.getElementById('custom-date-input');
+          if (customInp) customInp.value = '';
+          document.querySelectorAll('.day-btn').forEach((b) => {
+            b.classList.toggle('active', Number(b.dataset.offset || 0) === state.dayOffset);
+          });
+          updateStepSummaries();
+        });
+
+        // Paso 4: Buscar y Cancelar
+        document.getElementById('btn-search')?.addEventListener('click', runSearch);
+        document.getElementById('btn-cancel')?.addEventListener('click', () => {
+          state.cancelRequested = true;
+        });
+
+        // Desplegar / colapsar cada partido en resultados
+        document.getElementById('results-container')?.addEventListener('click', (ev) => {
+          const btn = ev.target.closest('.match-toggle-btn');
+          if (!btn) return;
+          const fixtureId = btn.dataset.fixtureId;
+          if (!fixtureId) return;
+
+          const card = btn.closest('.match-card');
+          const body = card?.querySelector('.match-body');
+          const chevron = btn.querySelector('.match-chevron');
+
+          const willOpen = !state.expandedMatches.has(fixtureId);
+          if (willOpen) {
+            state.expandedMatches.add(fixtureId);
+          } else {
+            state.expandedMatches.delete(fixtureId);
+          }
+
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          if (body) body.style.display = willOpen ? 'flex' : 'none';
+          if (chevron) chevron.classList.toggle('open', willOpen);
+        });
+
+        // Copiar resumen y exportar JSON
+        document.getElementById('btn-copy-summary')?.addEventListener('click', copySummaryToClipboard);
+        document.getElementById('btn-export-json')?.addEventListener('click', exportResultsJson);
+      }
+
+      // =========================================================================
+      // 11. ARRANQUE DE LA APLICACIÓN
+      // =========================================================================
+      function init() {
+        loadSavedApiKey();
+        syncApiKeyUi();
+        populateCountries();
+        updateCacheBadge();
+        updateQuotaBadge();
+        bindEvents();
+        syncClockAndDays();
+        setInterval(syncClockAndDays, 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
